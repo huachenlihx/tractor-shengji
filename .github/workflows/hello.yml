@@ -10,9 +10,7 @@ permissions: {}
 jobs:
   hello:
     name: Hello World - ${{ matrix.os }}
-
     runs-on: ${{ matrix.os }}
-
     timeout-minutes: 5
 
     strategy:
@@ -30,26 +28,11 @@ jobs:
       - name: Say hello
         run: echo "Hello, GitHub Actions!"
 
-      - name: Display repository information
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Branch: $GITHUB_REF_NAME"
-          echo "Commit: $GITHUB_SHA"
-          echo "Triggered by: $GITHUB_ACTOR"
-          echo "Event: $GITHUB_EVENT_NAME"
-
       - name: Display runner information
         run: |
-          echo "Runner OS: $RUNNER_OS"
-          echo "Runner architecture: $RUNNER_ARCH"
-          hostname
+          echo "Runner OS is $RUNNER_OS"
+          echo "Runner architecture is $RUNNER_ARCH"
           uname -a
-          pwd
-          whoami
-
-      - name: Display installed tools
-        run: |        run: |        run: |        run:--version
-          git --version
 
       - name: Finish workflow
-         un: echo "GitHub Actions wor         un: echo "GitHub ly."
+        run: echo "Workflow completed successfully."
