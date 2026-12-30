@@ -9,9 +9,22 @@ permissions: {}
 
 jobs:
   hello:
-    name: Hello World Job
-    runs-on: ubuntu-22.04
+    name: Hello World - ${{ matrix.os }}
+
+    runs-on: ${{ matrix.os }}
+
     timeout-minutes: 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - windows-latest
+          - macos-latest
+
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Say hello
@@ -35,11 +48,8 @@ jobs:
           whoami
 
       - name: Display installed tools
-        run: |
-          node --version
-          npm --version
+        run: |        run: |        run: |        run:--version
           git --version
-          docker --version
 
       - name: Finish workflow
-        run: echo "Our first GitHub Actions workflow completed successfully."
+         un: echo "GitHub Actions wor         un: echo "GitHub ly."
