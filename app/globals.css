@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-jade: #12433c;
+  --color-jade-deep: #0b2e29;
+  --color-ivory: #f6f1e3;
+  --color-ink: #1c1b19;
+  --color-lacquer: #a8232b;
+  --color-gold: #d9b45a;
+  --font-display: Georgia, 'Songti SC', 'Songti TC', 'Noto Serif SC', 'Noto Serif TC', serif;
+}
+
+@layer base {
+  body {
+    @apply min-w-[360px] bg-jade-deep text-ivory font-display;
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+01_nginx.conf.template
+questions.txt
+k8s.yaml
+
+# Apache / cPanel configuration (not needed by Docker + Nginx)
+.htaccess

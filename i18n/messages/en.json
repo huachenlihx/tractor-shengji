@@ -1,0 +1,109 @@
+{
+  "App": {
+    "loading": "Shuffling the decks…",
+    "subtitle": "升级",
+    "title": "Tractor"
+  },
+  "Banker": "Banker",
+  "Cards": {
+    "joker15": "SJ",
+    "joker16": "BJ"
+  },
+  "Errors": {
+    "badLead": "Lead a single, a pair, or a tractor (consecutive pairs) of one suit.",
+    "count": "Play exactly {n} card(s).",
+    "followSuit": "You must follow suit.",
+    "followTrump": "You must follow with trump cards.",
+    "needPairs": "You must play pairs from the led suit if you have them.",
+    "needTractor": "You must play a tractor.",
+    "selectFirst": "Select the cards you want to play."
+  },
+  "Help": {
+    "i1": "You and your Partner (opposite) play against West and East. Each team starts at rank 2; the first team to pass the Ace wins.",
+    "i2": "The banker team defends. The attackers need 80+ points from 5s (5), 10s and Kings (10) to take over.",
+    "i3": "Trump = jokers, the trump rank in every suit, and the trump suit. Order: big joker, small joker, trump rank in trump suit, trump rank in other suits, then trump suit A to 2.",
+    "i4": "Lead a single, a pair (two identical cards) or a tractor (two or more consecutive pairs, like 77-88). Others must match the suit and shape if they can.",
+    "i5": "If you are out of the led suit you may ruff with trump. A pair or tractor can only be beaten by the same shape.",
+    "i6": "Win the last trick as an attacker and the kitty points count double (x4 if won with a pair or tractor).",
+    "i7": "Attackers' points decide the result: 0 = banker +3 levels, under 40 = +2, under 80 = +1, 80 = switch banker, 120 = attackers +1, 160 = +2, 200 = +3.",
+    "note": "Simplified from the full game: the banker names trump instead of declaring during the deal, and throws (multi-card leads) are not allowed.",
+    "title": "How to play"
+  },
+  "Info": {
+    "attackers": "Attackers:",
+    "none": "None",
+    "trumpRank": "Trump rank:",
+    "trumpSuit": "Trump suit:"
+  },
+  "Language": {
+    "label": "Select language"
+  },
+  "Lead": {
+    "desc": "{kind} in {suit}",
+    "kind": {
+      "pair": "pair",
+      "single": "single",
+      "tractor": "{n}-pair tractor"
+    }
+  },
+  "Levels": {
+    "opponents": "Opponents: {rank}",
+    "yourTeam": "Your team: {rank}"
+  },
+  "Meta": {
+    "description": "Play the Chinese card game Tractor (升级) against three bots.",
+    "title": "Tractor (Shengji)"
+  },
+  "NotFound": {
+    "home": "Back to the game",
+    "message": "The page you are looking for does not exist or has moved.",
+    "title": "Page not found"
+  },
+  "Result": {
+    "advanceMany": "{team} advance {n} levels.",
+    "advanceOne": "{team} advance 1 level.",
+    "bonus": " (including {kitty} from the kitty)",
+    "summary": "Attackers scored {points} points{bonus}. {outcome}",
+    "takeOver": "{team} take over as banker.",
+    "takeOverAdvanceMany": "{team} advance {n} levels and take over as banker.",
+    "takeOverAdvanceOne": "{team} advance 1 level and take over as banker."
+  },
+  "Seats": {
+    "east": "East",
+    "partner": "Partner",
+    "west": "West",
+    "you": "You"
+  },
+  "Status": {
+    "buryButton": "Bury 8 cards",
+    "buryPrompt": "You picked up the kitty. Select 8 cards to bury ({count}/8).",
+    "chooseTrump": "You are the banker. Pick the trump suit for rank {rank}:",
+    "clear": "Clear",
+    "confirmNewGame": "Start a new game? Your current game will be lost.",
+    "hint": "Hint",
+    "kitty": "Kitty:",
+    "newGame": "New game",
+    "nextRound": "Next round",
+    "noSuit": "No suit",
+    "oppWin": "The opponents reached the Ace first.",
+    "otherBurying": "{name} is burying the kitty…",
+    "otherChoosing": "{name} is choosing the trump suit…",
+    "play": "Play selected",
+    "thinking": "{name} is thinking…",
+    "trickWon": "{name} won the trick.",
+    "yourLead": "Your lead. Play a single, pair or tractor.",
+    "yourTurnFollow": "Your turn. Follow the {lead}.",
+    "youWin": "You and your partner reached the Ace first. You win!"
+  },
+  "Suits": {
+    "C": "Clubs",
+    "D": "Diamonds",
+    "H": "Hearts",
+    "S": "Spades",
+    "T": "trump"
+  },
+  "Team": {
+    "opp": "The opponents",
+    "yours": "Your team"
+  }
+}

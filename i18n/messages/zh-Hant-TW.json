@@ -1,0 +1,109 @@
+{
+  "App": {
+    "loading": "正在洗牌…",
+    "subtitle": "升級",
+    "title": "拖拉機"
+  },
+  "Banker": "莊家",
+  "Cards": {
+    "joker15": "小",
+    "joker16": "大"
+  },
+  "Errors": {
+    "badLead": "領出必須是同一花色的單張、對子或拖拉機（連續的對子）。",
+    "count": "請恰好出 {n} 張牌。",
+    "followSuit": "你必須跟出同一花色。",
+    "followTrump": "你必須跟出主牌。",
+    "needPairs": "如果有對子，你必須從領出的花色中出對子。",
+    "needTractor": "你必須出拖拉機。",
+    "selectFirst": "請先選擇要出的牌。"
+  },
+  "Help": {
+    "i1": "你和隊友（對面）對戰西家與東家。雙方從 2 開始，最先打過 A 的一方獲勝。",
+    "i2": "莊家方負責防守。進攻方需要從 5（5 分）、10 和 K（各 10 分）中拿到 80 分以上才能上莊。",
+    "i3": "主牌包括：大小王、各花色的級牌，以及主花色牌。大小順序：大王、小王、主花色級牌、其他花色級牌，然後是主花色 A 到 2。",
+    "i4": "可以領出單張、對子（兩張完全相同的牌）或拖拉機（兩個及以上連續的對子，如 77-88）。其他人若有能力，必須跟同花色並跟同樣牌型。",
+    "i5": "如果沒有領出的花色，可以用主牌斃牌。對子或拖拉機只能被同樣牌型壓過。",
+    "i6": "進攻方贏得最後一輪時，底牌分數加倍（以對子或拖拉機贏則乘 4）。",
+    "i7": "進攻方得分決定結果：0 分莊家升 3 級；少於 40 分升 2 級；少於 80 分升 1 級；80 分換莊；120 分進攻方升 1 級；160 分升 2 級；200 分升 3 級。",
+    "note": "與完整規則相比有所簡化：由莊家直接指定主花色（而非發牌時亮主），且不支援甩牌（一次領出多張）。",
+    "title": "玩法說明"
+  },
+  "Info": {
+    "attackers": "進攻方得分：",
+    "none": "無",
+    "trumpRank": "級牌：",
+    "trumpSuit": "主花色："
+  },
+  "Language": {
+    "label": "選擇語言"
+  },
+  "Lead": {
+    "desc": "{suit}{kind}",
+    "kind": {
+      "pair": "對子",
+      "single": "單張",
+      "tractor": "{n}對拖拉機"
+    }
+  },
+  "Levels": {
+    "opponents": "對方：{rank}",
+    "yourTeam": "我方：{rank}"
+  },
+  "Meta": {
+    "description": "與三位電腦玩家對戰中國撲克牌遊戲拖拉機（升級）。",
+    "title": "拖拉機（升級）"
+  },
+  "NotFound": {
+    "home": "返回遊戲",
+    "message": "你要造訪的頁面不存在或已被移動。",
+    "title": "找不到頁面"
+  },
+  "Result": {
+    "advanceMany": "{team}升 {n} 級。",
+    "advanceOne": "{team}升 1 級。",
+    "bonus": "（其中底牌 {kitty} 分）",
+    "summary": "進攻方得 {points} 分{bonus}。{outcome}",
+    "takeOver": "{team}接任莊家。",
+    "takeOverAdvanceMany": "{team}升 {n} 級並接任莊家。",
+    "takeOverAdvanceOne": "{team}升 1 級並接任莊家。"
+  },
+  "Seats": {
+    "east": "東家",
+    "partner": "隊友",
+    "west": "西家",
+    "you": "你"
+  },
+  "Status": {
+    "buryButton": "扣底 8 張",
+    "buryPrompt": "你已拿起底牌。請選擇 8 張牌扣底（{count}/8）。",
+    "chooseTrump": "你是莊家。請為級牌 {rank} 選擇主花色：",
+    "clear": "清除",
+    "confirmNewGame": "開始新遊戲？目前的牌局將會遺失。",
+    "hint": "提示",
+    "kitty": "底牌：",
+    "newGame": "新遊戲",
+    "nextRound": "下一局",
+    "noSuit": "無主花色",
+    "oppWin": "對手率先打過 A。",
+    "otherBurying": "{name}正在扣底…",
+    "otherChoosing": "{name}正在選擇主花色…",
+    "play": "出牌",
+    "thinking": "{name}正在思考…",
+    "trickWon": "{name}贏得這一輪。",
+    "yourLead": "輪到你領出。請出單張、對子或拖拉機。",
+    "yourTurnFollow": "輪到你出牌。請跟{lead}。",
+    "youWin": "你和隊友率先打過 A，你們贏了！"
+  },
+  "Suits": {
+    "C": "梅花",
+    "D": "方塊",
+    "H": "紅心",
+    "S": "黑桃",
+    "T": "主牌"
+  },
+  "Team": {
+    "opp": "對方",
+    "yours": "我方"
+  }
+}

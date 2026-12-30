@@ -1,0 +1,35 @@
+Options -MultiViews
+DirectoryIndex index.html
+
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# Normalize repeated leading slashes.
+# //io -> /io
+RewriteCond %{THE_REQUEST} "\s//+([^?\s]*)"
+RewriteRule ^ /%1 [R=302,L,NE]
+
+# Keep the homepage unchanged.
+RewriteRule ^$ - [END]
+
+# Serve existing static files directly.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [END]
+
+# Match a Next.js exported HTML page, with or
+# without a trailing slash.
+#
+# /zh-Hans-CN  -> /zh-Hans-CN.html
+# /zh-Hans-CN/ -> /zh-Hans-CN.html
+#
+# Internal rewrite: no HTTP redirect.
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ /$1.html [END]
+
+# Preserve actual directories (assets, etc.).
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [END]
+
+# Unknown routes return HTTP 404.
+RewriteRule ^ - [R=404,END]

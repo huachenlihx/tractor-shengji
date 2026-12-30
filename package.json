@@ -1,0 +1,36 @@
+{
+  "name": "tractor-shengji",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:cpanel": "bash scripts/prebuild.sh",
+    "start": "next start",
+    "start:standalone": "tsx scripts/start-standalone.ts",
+    "start:export": "serve out",
+    "sim": "tsx scripts/sim.ts",
+    "i18n:check": "tsx scripts/check-i18n.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "axios": "^1.23.0",
+    "js-cookie": "^3.0.8",
+    "lucide-react": "^1.95.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/js-cookie": "^3.0.6",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
+    "serve": "^14.2.6",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

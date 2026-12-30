@@ -1,0 +1,30 @@
+server {
+    listen ${NGINX_PORT};
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Normalize repeated leading slashes in the original request URL.
+    # Example: //io -> /io (HTTP 302, preserving query parameters).
+    if ($request_uri ~ "^//+([^?]*)") {
+        return 302 /$1$is_args$args;
+    }
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Render Next.js's statically exported not-found page with HTTP 404 status.
+    error_page 404 /404.html;
+
+    location = /404.html {
+        internal;
+    }
+
+    location / {
+        try_files $uri $uri.html $uri/ =404;
+    }
+}
