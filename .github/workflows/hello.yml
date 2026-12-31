@@ -7,6 +7,10 @@ on:
 
 permissions: {}
 
+env:
+  APP_NAME: tractor-shengji
+  APP_VERSION: "1.0.0"
+
 jobs:
   hello:
     name: Hello World - ${{ matrix.os }}
@@ -17,6 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         os:
+          - ubuntu-latest
           - windows-latest
           - macos-latest
 
@@ -27,6 +32,21 @@ jobs:
     steps:
       - name: Say hello
         run: echo "Hello, GitHub Actions!"
+
+      - name: Display application information
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Version: $APP_VERSION"
+
+      - name: Display workflow information
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Run number: $GITHUB_RUN_NUMBER"
+          echo "Run attempt: $GITHUB_RUN_ATTEMPT"
+          echo "Job key: $GITHUB_JOB"
 
       - name: Display runner information
         run: |
