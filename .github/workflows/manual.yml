@@ -1,0 +1,55 @@
+name: Manual Workflow Demo
+
+run-name: Manual demo - ${{ inputs.mode }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: Message to display
+        required: true
+        type: string
+        default: Hello from GitHub Actions
+
+      mode:
+        description: Execution mode
+        required: true
+        type: choice
+        default: quick
+        options:
+          - quick
+          - full
+
+      show_details:
+        description: Display additional information
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  manual-demo:
+    name: Manual Execution
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display inputs
+        env:
+          MESSAGE: ${{ inputs.message }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          echo "Message: $MESSAGE"
+          echo "Mode: $MODE"
+
+      - name: Display additional information
+        if: inputs.show_details
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Run ID: $GITHUB_RUN_ID"
+
+      - name: Finish workflow
+        run: echo "Manual workflow completed successfully."
