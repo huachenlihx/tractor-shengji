@@ -1,0 +1,38 @@
+name: Scheduled Workflow Demo
+
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  scheduled:
+    name: Scheduled Execution
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display trigger information
+        env:
+          CRON_EXPRESSION: ${{ github.event.schedule || 'manual' }}
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Schedule: $CRON_EXPRESSION"
+
+      - name: Display execution time
+        run: |
+          echo "UTC time:"
+          date -u
+
+          echo "Toronto local time:"
+          TZ=America/Toronto date
+
+      - name: Finish workflow
+        run: echo "Scheduled workflow completed successfully."
