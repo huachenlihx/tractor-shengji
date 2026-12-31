@@ -1,0 +1,48 @@
+name: Job Selection Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Select which job to execute
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - ubuntu
+          - windows
+          - macos
+
+permissions: {}
+
+jobs:
+  ubuntu-job:
+    name: Ubuntu Job
+    if: inputs.target == 'all' || inputs.target == 'ubuntu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display runner information
+        run: echo "Running Ubuntu job"
+
+  windows-job:
+    name: Windows Job
+    if: inputs.target == 'all' || inputs.target == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display runner information
+        run: echo "Running Windows job"
+
+  macos-job:
+    name: macOS Job
+    if: inputs.target == 'all' || inputs.target == 'macos'
+    runs-on: macos-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display runner information
+        run: echo "Running macOS job"
