@@ -1,0 +1,40 @@
+name: Workflow Debugging Demo
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  successful-job:
+    name: Successful Job
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Display successful execution
+        run: |
+          echo "This job always succeeds."
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Run attempt: $GITHUB_RUN_ATTEMPT"
+
+  retry-job:
+    name: Retry Demonstration Job
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Simulate a temporary failure
+        run: |
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Run attempt: $GITHUB_RUN_ATTEMPT"
+
+          if [ "$GITHUB_RUN_ATTEMPT" -eq 1 ]; then
+            echo "::error::Simulated temporary failure."
+            exit 1
+          fi
+
+          echo "The retry succeeded."
+
+      - name: Finish job
+        run: echo "Retry demonstration completed."
