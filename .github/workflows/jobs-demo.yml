@@ -126,3 +126,47 @@ jobs:
           echo "Internationalization validation passed."
           echo "Game simulation testing passed."
           echo "All validation jobs completed successfully."
+
+  report:
+    name: Report Validation Results
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - typecheck
+      - i18n
+      - simulation
+      - validation-complete
+
+    if: ${{ always() }}
+
+    steps:
+      - name: Display validation results
+        env:
+          TYPECHECK_RESULT: ${{ needs.typecheck.result }}
+          I18N_RESULT: ${{ needs.i18n.result }}
+          SIMULATION_RESULT: ${{ needs.simulation.result }}
+          VALIDATION_RESULT: ${{ needs.validation-complete.result }}
+        run: |
+          echo "TypeScript: $TYPECHECK_RESULT"
+          echo "Internationalization: $I18N_RESULT"
+          echo "Simulation: $SIMULATION_RESULT"
+          echo "All validations: $VALIDATION_RESULT"
+
+      - name: Generate workflow summary
+        env:
+          TYPECHECK_RESULT: ${{ needs.typecheck.result }}
+          I18N_RESULT: ${{ needs.i18n.result }}
+          SIMULATION_RESULT: ${{ needs.simulation.result }}
+          VALIDATION_RESULT: ${{ needs.validation-complete.result }}
+        run: |
+          {
+            echo "## Tractor Shengji Validation Results"
+            echo ""
+            echo "| Job | Result |"
+            echo "| --- | --- |"
+            echo "| TypeScript | $TYPECHECK_RESULT |"
+            echo "| Internationalization | $I18N_RESULT |"
+            echo "| Game simulation | $SIMULATION_RESULT |"
+            echo "| All validations | $VALIDATION_RESULT |"
+          }
