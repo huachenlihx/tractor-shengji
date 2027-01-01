@@ -47,7 +47,7 @@ jobs:
           npm --version
 
       - name: Install npm dependencies
-        run: npm ci
+        run: time npm ci
 
       - name: Verify installed dependencies
         run: npm ls --depth=0
@@ -93,22 +93,3 @@ jobs:
 
       - name: Finish workflow
         run: echo "All validations and production build completed successfully."
-
-      - name: Build production application
-        run: npm run build
-
-      - name: Verify production build output
-        run: |
-          test -f out/index.html
-          test -d out/_next/static
-
-          echo "Production build completed successfully."
-
-          echo "Build output size:"
-          du -sh out/
-
-          echo "Generated HTML files:"
-          find out -type f -name '*.html' | sort
-
-          echo "Total generated files:"
-          find out -type f | wc -l
