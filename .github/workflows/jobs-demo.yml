@@ -1,0 +1,128 @@
+name: Multiple Jobs Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Intentionally fail the simulation job
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: TypeScript Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+
+      - name: Display runner information
+        run: |
+          hostname
+          pwd
+          node --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Next.js types
+        run: npm run typegen
+
+      - name: TypeScript type checking
+        run: npm run typecheck
+
+  i18n:
+    name: Internationalization Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+
+      - name: Display runner information
+        run: |
+          hostname
+          pwd
+          node --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate internationalization
+        run: npm run i18n:check
+
+  simulation:
+    name: Game Simulation Testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+
+      - name: Display runner information
+        run: |
+          hostname
+          pwd
+          node --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run game simulation
+        run: npm run sim
+
+      - name: Simulate job failure
+        if: inputs.simulate_failure
+        run: |
+          echo "Intentional failure for demonstration."
+          exit 1
+
+  validation-complete:
+    name: All Validations Completed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - typecheck
+      - i18n
+      - simulation
+
+    steps:
+      - name: Display validation result
+        run: |
+          echo "TypeScript validation passed."
+          echo "Internationalization validation passed."
+          echo "Game simulation testing passed."
+          echo "All validation jobs completed successfully."
