@@ -169,4 +169,4 @@ jobs:
             echo "| Internationalization | $I18N_RESULT |"
             echo "| Game simulation | $SIMULATION_RESULT |"
             echo "| All validations | $VALIDATION_RESULT |"
-          }
+          } >> "$GITHUB_STEP_SUMMARY"
