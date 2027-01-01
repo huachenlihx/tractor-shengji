@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   install:
-    name: Install Dependencies
+    name: Install Dependencies and Validate Code
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -53,7 +53,7 @@ jobs:
         run: npm ls --depth=0
 
       - name: Generate Next.js types
-        run: npm exec -- next typegen
+        run: npm run typegen
 
       - name: TypeScript type checking
         run: npm run typecheck
@@ -62,4 +62,4 @@ jobs:
         run: git diff --exit-code -- package.json package-lock.json
 
       - name: Finish workflow
-        run: echo "Dependency installation completed successfully."
+        run: echo "Dependency installation and TypeScript validation completed successfully."
