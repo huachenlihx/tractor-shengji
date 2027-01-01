@@ -61,6 +61,9 @@ jobs:
       - name: Validate internationalization
         run: npm run i18n:check
 
+      - name: Run automated card game simulation
+        run: npm run sim
+
       - name: Verify package files remain unchanged
         run: git diff --exit-code -- package.json package-lock.json
 
