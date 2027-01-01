@@ -64,8 +64,51 @@ jobs:
       - name: Run automated card game simulation
         run: npm run sim
 
+      - name: Build production application
+        run: time npm run build
+
+      - name: Verify production build output
+        run: |
+          test -f out/index.html
+          test -f out/zh-Hans-CN.html
+          test -f out/zh-Hant-TW.html
+          test -d out/_next/static
+
+          echo "Production build output verified."
+
+          echo "Intermediate build size:"
+          du -sh .next/
+
+          echo "Static export size:"
+          du -sh out/
+
+          echo "Generated HTML files:"
+          find out -type f -name '*.html' | sort
+
+          echo "Total generated files:"
+          find out -type f | wc -l
+
       - name: Verify package files remain unchanged
         run: git diff --exit-code -- package.json package-lock.json
 
       - name: Finish workflow
-        run: echo "Dependency installation and TypeScript validation completed successfully."
+        run: echo "All validations and production build completed successfully."
+
+      - name: Build production application
+        run: npm run build
+
+      - name: Verify production build output
+        run: |
+          test -f out/index.html
+          test -d out/_next/static
+
+          echo "Production build completed successfully."
+
+          echo "Build output size:"
+          du -sh out/
+
+          echo "Generated HTML files:"
+          find out -type f -name '*.html' | sort
+
+          echo "Total generated files:"
+          find out -type f | wc -l
