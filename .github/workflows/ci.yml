@@ -39,9 +39,23 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.21.0'
-          # package-manager-cache: false
           cache: npm
           cache-dependency-path: package-lock.json
+
+      - name: Restore Next.js build cache
+        id: nextjs-cache
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-nextjs-24.21.0-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'components/**', 'lib/**', 'i18n/**', 'types/**', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-nextjs-24.21.0-${{ hashFiles('package-lock.json') }}-
+
+      - name: Display Next.js cache result
+        env:
+          CACHE_HIT: ${{ steps.nextjs-cache.outputs.cache-hit }}
+        run: |
+          echo "Next.js exact cache hit: ${CACHE_HIT:-not-found}"
 
       - name: Display Node.js and npm versions
         run: |
