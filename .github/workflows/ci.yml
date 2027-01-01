@@ -39,7 +39,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24.21.0'
-          package-manager-cache: false
+          # package-manager-cache: false
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Display Node.js and npm versions
         run: |
