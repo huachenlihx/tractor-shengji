@@ -52,6 +52,12 @@ jobs:
       - name: Verify installed dependencies
         run: npm ls --depth=0
 
+      - name: Generate Next.js types
+        run: npm exec -- next typegen
+
+      - name: TypeScript type checking
+        run: npm run typecheck
+
       - name: Verify package files remain unchanged
         run: git diff --exit-code -- package.json package-lock.json
 
