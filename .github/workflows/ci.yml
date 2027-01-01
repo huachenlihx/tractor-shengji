@@ -109,3 +109,22 @@ jobs:
 
       - name: Finish workflow
         run: echo "All validations and production build completed successfully."
+
+      - name: Upload production build artifact
+        id: upload-artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: tractor-shengji-static-export
+          path: out/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Display artifact information
+        env:
+          ARTIFACT_ID: ${{ steps.upload-artifact.outputs.artifact-id }}
+          ARTIFACT_URL: ${{ steps.upload-artifact.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.upload-artifact.outputs.artifact-digest }}
+        run: |
+          echo "Artifact ID: $ARTIFACT_ID"
+          echo "Artifact URL: $ARTIFACT_URL"
+          echo "Artifact digest: $ARTIFACT_DIGEST"
