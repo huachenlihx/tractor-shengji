@@ -1,0 +1,59 @@
+name: Tractor Shengji CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Display repository information
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          echo "Working directory:"
+          pwd
+          ls -la
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+
+      - name: Display Node.js and npm versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Verify installed dependencies
+        run: npm ls --depth=0
+
+      - name: Verify package files remain unchanged
+        run: git diff --exit-code -- package.json package-lock.json
+
+      - name: Finish workflow
+        run: echo "Dependency installation completed successfully."
