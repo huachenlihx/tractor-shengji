@@ -128,3 +128,66 @@ jobs:
           echo "Artifact ID: $ARTIFACT_ID"
           echo "Artifact URL: $ARTIFACT_URL"
           echo "Artifact digest: $ARTIFACT_DIGEST"
+
+  verify-artifact:
+    name: Verify Production Artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - install
+
+    permissions: {}
+
+    steps:
+      - name: Display runner information
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Job: $GITHUB_JOB"
+          echo "Runner: $RUNNER_NAME"
+          hostname
+          pwd
+          ls -la
+
+      - name: Verify independent job workspace
+        run: |
+          test ! -f package.json
+          test ! -d node_modules
+          test ! -d out
+
+          echo "Independent job workspace verified."
+
+      - name: Download production artifact
+        id: download-artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: tractor-shengji-static-export
+          path: downloaded-artifact/
+
+      - name: Display download information
+        env:
+          DOWNLOAD_PATH: ${{ steps.download-artifact.outputs.download-path }}
+        run: |
+          echo "Artifact download path: $DOWNLOAD_PATH"
+          ls -lah "$DOWNLOAD_PATH"
+          du -sh "$DOWNLOAD_PATH"
+
+      - name: Verify downloaded production files
+        run: |
+          test -f downloaded-artifact/index.html
+          test -f downloaded-artifact/404.html
+          test -f downloaded-artifact/zh-Hans-CN.html
+          test -f downloaded-artifact/zh-Hant-TW.html
+          test -d downloaded-artifact/_next/static
+
+          echo "Generated HTML files:"
+          find downloaded-artifact -type f -name '*.html' | sort
+
+          echo "Total downloaded files:"
+          find downloaded-artifact -type f | wc -l
+
+          echo "Downloaded production artifact verified."
+
+      - name: Finish artifact verification
+        run: echo "Cross-job artifact transfer completed successfully."
