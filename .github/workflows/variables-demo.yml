@@ -1,0 +1,127 @@
+name: Variables Demo
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  APP_NAME: tractor-shengji
+  APP_VERSION: "1.0.0"
+  BUILD_MODE: workflow
+  WORKFLOW_ONLY_VAR: workflow-value
+
+jobs:
+  variable-scope:
+    name: Demonstrate Variable Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      BUILD_MODE: job
+      JOB_ONLY_VAR: job-value
+
+    steps:
+      - name: Display default GitHub variables
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Repository owner: $GITHUB_REPOSITORY_OWNER"
+          echo "Workflow: $GITHUB_WORKFLOW"
+          echo "Run ID: $GITHUB_RUN_ID"
+          echo "Run number: $GITHUB_RUN_NUMBER"
+          echo "Run attempt: $GITHUB_RUN_ATTEMPT"
+          echo "Job key: $GITHUB_JOB"
+          echo "Commit: $GITHUB_SHA"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Workspace: $GITHUB_WORKSPACE"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          echo "Runner name: $RUNNER_NAME"
+          echo "CI: $CI"
+
+      - name: Display workflow-level variables
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Version: $APP_VERSION"
+          echo "Workflow only: $WORKFLOW_ONLY_VAR"
+
+          test "$APP_NAME" = "tractor-shengji"
+          test "$WORKFLOW_ONLY_VAR" = "workflow-value"
+
+      - name: Display job-level variables
+        run: |
+          echo "Build mode: $BUILD_MODE"
+          echo "Job only: $JOB_ONLY_VAR"
+
+          test "$BUILD_MODE" = "job"
+          test "$JOB_ONLY_VAR" = "job-value"
+
+      - name: Override variable at step level
+        env:
+          BUILD_MODE: step
+          STEP_ONLY_VAR: step-value
+        run: |
+          echo "Build mode: $BUILD_MODE"
+          echo "Step only: $STEP_ONLY_VAR"
+
+          test "$BUILD_MODE" = "step"
+          test "$STEP_ONLY_VAR" = "step-value"
+
+      - name: Verify step variable scope
+        run: |
+          echo "Build mode: $BUILD_MODE"
+          echo "Step only: ${STEP_ONLY_VAR:-not-defined}"
+
+          test "$BUILD_MODE" = "job"
+          test -z "${STEP_ONLY_VAR+x}"
+
+      - name: Compare shell variables and contexts
+        env:
+          CONTEXT_APP_NAME: ${{ env.APP_NAME }}
+          CONTEXT_REPOSITORY: ${{ github.repository }}
+          CONTEXT_RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "Shell application: $APP_NAME"
+          echo "Context application: $CONTEXT_APP_NAME"
+
+          echo "Shell repository: $GITHUB_REPOSITORY"
+          echo "Context repository: $CONTEXT_REPOSITORY"
+
+          echo "Shell run ID: $GITHUB_RUN_ID"
+          echo "Context run ID: $CONTEXT_RUN_ID"
+
+          test "$APP_NAME" = "$CONTEXT_APP_NAME"
+          test "$GITHUB_REPOSITORY" = "$CONTEXT_REPOSITORY"
+          test "$GITHUB_RUN_ID" = "$CONTEXT_RUN_ID"
+
+      - name: Evaluate variable condition
+        if: ${{ env.BUILD_MODE == 'job' }}
+        run: |
+          echo "GitHub expression condition evaluated to true."
+
+  independent-job:
+    name: Verify Independent Job Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - variable-scope
+
+    steps:
+      - name: Verify inherited workflow variables
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Build mode: $BUILD_MODE"
+          echo "Workflow only: $WORKFLOW_ONLY_VAR"
+          echo "Job only: ${JOB_ONLY_VAR:-not-defined}"
+          echo "Step only: ${STEP_ONLY_VAR:-not-defined}"
+
+          test "$BUILD_MODE" = "workflow"
+          test "$WORKFLOW_ONLY_VAR" = "workflow-value"
+          test -z "${JOB_ONLY_VAR+x}"
+          test -z "${STEP_ONLY_VAR+x}"
+
+      - name: Finish variable scope experiment
+        run: echo "All variable scope tests passed."
