@@ -20,6 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
+    outputs:
+      artifact_id: ${{ steps.upload-artifact.outputs.artifact-id }}
+      artifact_url: ${{ steps.upload-artifact.outputs.artifact-url }}
+      artifact_digest: ${{ steps.upload-artifact.outputs.artifact-digest }}
+      file_count: ${{ steps.build-metadata.outputs.file_count }}
+      commit_sha: ${{ steps.build-metadata.outputs.commit_sha }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -110,6 +117,17 @@ jobs:
       - name: Finish workflow
         run: echo "All validations and production build completed successfully."
 
+      - name: Generate build metadata
+        id: build-metadata
+        run: |
+          FILE_COUNT=$(find out -type f \
+            ! -path '*/.*' | wc -l | tr -d '[:space:]')
+
+          echo "Generated file count: $FILE_COUNT"
+          echo "Build commit: $GITHUB_SHA"
+
+          echo "file_count=$FILE_COUNT" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Upload production build artifact
         id: upload-artifact
         uses: actions/upload-artifact@v7
@@ -158,11 +176,29 @@ jobs:
 
           echo "Independent job workspace verified."
 
+      - name: Display outputs from build job
+        env:
+          ARTIFACT_ID: ${{ needs.install.outputs.artifact_id }}
+          ARTIFACT_URL: ${{ needs.install.outputs.artifact_url }}
+          ARTIFACT_DIGEST: ${{ needs.install.outputs.artifact_digest }}
+          EXPECTED_FILE_COUNT: ${{ needs.install.outputs.file_count }}
+          BUILD_COMMIT: ${{ needs.install.outputs.commit_sha }}
+        run: |
+          echo "Received artifact ID: $ARTIFACT_ID"
+          echo "Received artifact URL: $ARTIFACT_URL"
+          echo "Received artifact digest: $ARTIFACT_DIGEST"
+          echo "Expected file count: $EXPECTED_FILE_COUNT"
+          echo "Build commit: $BUILD_COMMIT"
+
+          test -n "$ARTIFACT_ID"
+          test -n "$ARTIFACT_DIGEST"
+          test -n "$EXPECTED_FILE_COUNT"
+          test "$BUILD_COMMIT" = "$GITHUB_SHA"
       - name: Download production artifact
         id: download-artifact
         uses: actions/download-artifact@v8
         with:
-          name: tractor-shengji-static-export
+          artifact-ids: ${{ needs.install.outputs.artifact_id }}
           path: downloaded-artifact/
 
       - name: Display download information
@@ -188,7 +224,19 @@ jobs:
           find downloaded-artifact -type f | wc -l
 
           echo "Downloaded production artifact verified."
+      - name: Compare artifact file counts
+        env:
+          EXPECTED_FILE_COUNT: ${{ needs.install.outputs.file_count }}
+        run: |
+          ACTUAL_FILE_COUNT=$(find downloaded-artifact \
+            -type f | wc -l | tr -d '[:space:]')
 
+          echo "Expected file count: $EXPECTED_FILE_COUNT"
+          echo "Actual file count: $ACTUAL_FILE_COUNT"
+
+          test "$ACTUAL_FILE_COUNT" = "$EXPECTED_FILE_COUNT"
+
+          echo "Artifact file count verification passed."
       - name: Run HTTP smoke tests
         shell: bash
         timeout-minutes: 2
