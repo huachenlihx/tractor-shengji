@@ -125,3 +125,122 @@ jobs:
 
       - name: Finish variable scope experiment
         run: echo "All variable scope tests passed."
+
+  dynamic-variables:
+    name: Demonstrate Dynamic Variables
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - independent-job
+
+    outputs:
+      build_version: ${{ steps.generate-metadata.outputs.build_version }}
+      build_time: ${{ steps.generate-metadata.outputs.build_time }}
+
+    steps:
+      - name: Demonstrate ordinary shell export
+        run: |
+          export TEMP_ONLY_VAR="temporary-value"
+
+          echo "Current step: $TEMP_ONLY_VAR"
+
+          bash -c 'echo "Child process: $TEMP_ONLY_VAR"'
+
+          test "$TEMP_ONLY_VAR" = "temporary-value"
+
+      - name: Verify ordinary export does not persist
+        run: |
+          echo "Temporary variable: ${TEMP_ONLY_VAR:-not-defined}"
+
+          test -z "${TEMP_ONLY_VAR+x}"
+
+      - name: Generate dynamic environment variables
+        run: |
+          echo "Environment file: $GITHUB_ENV"
+
+          echo "DYNAMIC_BUILD_MODE=production" >> "$GITHUB_ENV"
+
+          echo "Current step build mode: ${DYNAMIC_BUILD_MODE:-not-defined}"
+
+          test -z "${DYNAMIC_BUILD_MODE+x}"
+
+      - name: Verify dynamically generated variables
+        run: |
+          echo "Dynamic build mode: $DYNAMIC_BUILD_MODE"
+
+          test "$DYNAMIC_BUILD_MODE" = "production"
+
+      - name: Generate build metadata
+        id: generate-metadata
+        run: |
+          BUILD_VERSION="${APP_VERSION}-${GITHUB_RUN_NUMBER}"
+          BUILD_TIME=$(date -u +"%Y%m%dT%H%M%SZ")
+          COMMIT_SHORT_SHA="${GITHUB_SHA:0:7}"
+
+          echo "Build version: $BUILD_VERSION"
+          echo "Build time: $BUILD_TIME"
+          echo "Short commit SHA: $COMMIT_SHORT_SHA"
+
+          {
+            echo "BUILD_VERSION=$BUILD_VERSION"
+            echo "BUILD_TIME=$BUILD_TIME"
+            echo "COMMIT_SHORT_SHA=$COMMIT_SHORT_SHA"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "build_version=$BUILD_VERSION"
+            echo "build_time=$BUILD_TIME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Compare environment variables and step outputs
+        env:
+          OUTPUT_BUILD_VERSION: ${{ steps.generate-metadata.outputs.build_version }}
+          OUTPUT_BUILD_TIME: ${{ steps.generate-metadata.outputs.build_time }}
+        run: |
+          echo "Environment build version: $BUILD_VERSION"
+          echo "Output build version: $OUTPUT_BUILD_VERSION"
+
+          echo "Environment build time: $BUILD_TIME"
+          echo "Output build time: $OUTPUT_BUILD_TIME"
+
+          echo "Short commit SHA: $COMMIT_SHORT_SHA"
+
+          test "$BUILD_VERSION" = "$OUTPUT_BUILD_VERSION"
+          test "$BUILD_TIME" = "$OUTPUT_BUILD_TIME"
+
+          echo "Environment variables and step outputs match."
+
+  verify-dynamic-outputs:
+    name: Verify Dynamic Job Outputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    needs:
+      - dynamic-variables
+
+    steps:
+      - name: Verify environment variables are job scoped
+        run: |
+          echo "Dynamic build mode: ${DYNAMIC_BUILD_MODE:-not-defined}"
+          echo "Build version: ${BUILD_VERSION:-not-defined}"
+          echo "Build time: ${BUILD_TIME:-not-defined}"
+
+          test -z "${DYNAMIC_BUILD_MODE+x}"
+          test -z "${BUILD_VERSION+x}"
+          test -z "${BUILD_TIME+x}"
+
+      - name: Receive outputs from previous job
+        env:
+          RECEIVED_BUILD_VERSION: ${{ needs.dynamic-variables.outputs.build_version }}
+          RECEIVED_BUILD_TIME: ${{ needs.dynamic-variables.outputs.build_time }}
+        run: |
+          echo "Received build version: $RECEIVED_BUILD_VERSION"
+          echo "Received build time: $RECEIVED_BUILD_TIME"
+
+          test -n "$RECEIVED_BUILD_VERSION"
+          test -n "$RECEIVED_BUILD_TIME"
+
+          test "$RECEIVED_BUILD_VERSION" = "${APP_VERSION}-${GITHUB_RUN_NUMBER}"
+
+          echo "Cross-job output verification passed."
