@@ -189,5 +189,94 @@ jobs:
 
           echo "Downloaded production artifact verified."
 
+      - name: Run HTTP smoke tests
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+
+          PORT=3001
+          BASE_URL="http://127.0.0.1:$PORT"
+
+          echo "Starting static HTTP server..."
+
+          python3 -m http.server "$PORT" \
+            --bind 127.0.0.1 \
+            --directory downloaded-artifact \
+            > "$RUNNER_TEMP/smoke-server.log" 2>&1 &
+
+          SERVER_PID=$!
+
+          cleanup() {
+            echo "Stopping HTTP server..."
+            kill "$SERVER_PID" 2>/dev/null || true
+            wait "$SERVER_PID" 2>/dev/null || true
+            echo "Server logs:"
+            cat "$RUNNER_TEMP/smoke-server.log"
+          }
+
+          trap cleanup EXIT
+
+          echo "Waiting for HTTP server..."
+
+          READY=false
+
+          for attempt in {1..10}; do
+            echo "HTTP server readiness check: attempt $attempt/10"
+            if curl --fail --silent \
+              --max-time 2 "$BASE_URL/" > /dev/null; then
+              READY=true
+              break
+            fi
+
+            sleep 1
+          done
+
+          if [[ "$READY" != true ]]; then
+            echo "HTTP server did not become ready."
+            exit 1
+          fi
+
+          echo "HTTP server is ready."
+
+          check_url() {
+            local route="$1"
+            local expected="$2"
+            local actual
+
+            actual=$(curl --silent --show-error \
+              --max-time 5 \
+              --output /dev/null \
+              --write-out '%{http_code}' \
+              "$BASE_URL$route")
+
+            echo "$route: HTTP $actual (expected $expected)"
+
+            if [[ "$actual" != "$expected" ]]; then
+              echo "HTTP smoke test failed."
+              return 1
+            fi
+          }
+
+          check_url "/" 200
+          check_url "/zh-Hans-CN.html" 200
+          check_url "/zh-Hant-TW.html" 200
+          check_url "/icon.png" 200
+
+          JS_FILE=$(find downloaded-artifact/_next/static \
+            -type f -name '*.js' -print -quit)
+
+          CSS_FILE=$(find downloaded-artifact/_next/static \
+            -type f -name '*.css' -print -quit)
+
+          test -n "$JS_FILE"
+          test -n "$CSS_FILE"
+
+          check_url "/${JS_FILE#downloaded-artifact/}" 200
+          check_url "/${CSS_FILE#downloaded-artifact/}" 200
+
+          check_url "/nonexistent-smoke-test-file.html" 404
+
+          echo "All HTTP smoke tests passed."
       - name: Finish artifact verification
         run: echo "Cross-job artifact transfer completed successfully."
